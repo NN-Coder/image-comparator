@@ -10,6 +10,7 @@ interface SideBySideViewProps {
   loadingSlots: { a: boolean; b: boolean };
   fitMode: FitMode;
   matchScale: boolean;
+  hideChrome: boolean;
   splitPercent: number;
   transformStyle: string;
   onSplitChange: (next: number) => void;
@@ -29,6 +30,7 @@ export function SideBySideView({
   loadingSlots,
   fitMode,
   matchScale,
+  hideChrome,
   splitPercent,
   transformStyle,
   onSplitChange,
@@ -95,7 +97,8 @@ export function SideBySideView({
           fitMode={fitMode}
           matchScale={matchScale}
           transformStyle={transformStyle}
-          cornerAlign="left"
+          cornerPosition="top-left"
+          hideChrome={hideChrome}
           onSelectFiles={onSelectFiles}
           onClear={onClear}
           onFocusSlot={onFocusSlot}
@@ -137,7 +140,8 @@ export function SideBySideView({
           fitMode={fitMode}
           matchScale={matchScale}
           transformStyle={transformStyle}
-          cornerAlign={isHoriz ? 'right' : 'left'}
+          cornerPosition={isHoriz ? 'top-right' : 'top-left'}
+          hideChrome={hideChrome}
           onSelectFiles={onSelectFiles}
           onClear={onClear}
           onFocusSlot={onFocusSlot}

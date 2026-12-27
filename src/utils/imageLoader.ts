@@ -48,6 +48,7 @@ export async function loadImageAsset(
     return {
       id: crypto.randomUUID(),
       slot,
+      originSlot: slot,
       url: originalUrl,
       name: file.name || `pasted-${slot.toUpperCase()}.${ext}`,
       mimeType: file.type || `image/${ext}`,
@@ -77,6 +78,7 @@ export async function loadImageAsset(
     return {
       id: crypto.randomUUID(),
       slot,
+      originSlot: slot,
       url: convertedUrl,
       name: file.name || `pasted-${slot.toUpperCase()}.${ext}`,
       mimeType: decodedBlob.type || 'image/png',

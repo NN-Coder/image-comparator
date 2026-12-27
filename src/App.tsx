@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Grid3X3, ImagePlus, Layers, Link2, Moon, Sun, Unlink2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Github, Grid3X3, ImagePlus, Link2, Moon, Sun, Unlink2 } from 'lucide-react';
 import type {
   BackdropMode,
   FitMode,
@@ -22,7 +23,7 @@ import { ToastStack } from './components/Toast';
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>('dark');
-  const [backdrop, setBackdrop] = useState<BackdropMode>('ambient');
+  const [backdrop, setBackdrop] = useState<BackdropMode>('plain');
   const [layout, setLayout] = useState<LayoutMode>('side-by-side');
   const [overlayMode, setOverlayMode] = useState<OverlayMode>('curtain-horizontal');
   const [fitMode, setFitMode] = useState<FitMode>('contain');
@@ -31,13 +32,22 @@ export default function App() {
   const [curtainPercent, setCurtainPercent] = useState<number>(50);
   const [opacityValue, setOpacityValue] = useState<number>(0.5);
   const [activeSlot, setActiveSlot] = useState<SlotId | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [showFsHint, setShowFsHint] = useState<boolean>(false);
   const [globalFileDrag, setGlobalFileDrag] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const dragCounterRef = useRef(0);
+  const fsHintTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    return () => {
+      if (fsHintTimerRef.current !== null) window.clearTimeout(fsHintTimerRef.current);
+    };
+  }, []);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -52,7 +62,8 @@ export default function App() {
     }, ttl);
   }, []);
 
-  const { slots, loadingSlots, loadFiles, swapSlots, clearSlot } = useImageSlots(addToast);
+  const { slots, loadingSlots, loadFiles, loadPastedFiles, swapSlots, clearSlot } =
+    useImageSlots(addToast);
   const { viewport, transformStyle, zoomBy, resetViewport, handleWheel, startPan, movePan, endPan } =
     useViewportSync();
 
@@ -63,7 +74,7 @@ export default function App() {
 
   usePasteInput({
     activeSlot,
-    onPasteFiles: loadFiles,
+    onPasteFiles: loadPastedFiles,
   });
 
   const handleReset = useCallback(() => {
@@ -88,12 +99,44 @@ export default function App() {
     [layout]
   );
 
+  const handleToggleFullscreen = useCallback(() => {
+    setIsFullscreen((prev) => {
+      const next = !prev;
+      if (fsHintTimerRef.current !== null) {
+        window.clearTimeout(fsHintTimerRef.current);
+        fsHintTimerRef.current = null;
+      }
+      if (next) {
+        setShowFsHint(true);
+        fsHintTimerRef.current = window.setTimeout(() => {
+          setShowFsHint(false);
+          fsHintTimerRef.current = null;
+        }, 3000);
+      } else {
+        setShowFsHint(false);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleExitFullscreen = useCallback(() => {
+    setIsFullscreen(false);
+    setShowFsHint(false);
+    if (fsHintTimerRef.current !== null) {
+      window.clearTimeout(fsHintTimerRef.current);
+      fsHintTimerRef.current = null;
+    }
+  }, []);
+
   useHotkeys({
+    isFullscreen,
     onSelectLayout: setLayout,
     onSwap: swapSlots,
     onReset: handleReset,
     onNudgeSplit: handleNudgeSplit,
     onToggleTheme: handleToggleTheme,
+    onToggleFullscreen: handleToggleFullscreen,
+    onExitFullscreen: handleExitFullscreen,
   });
 
   const handleApplySnapLayout = useCallback(
@@ -145,7 +188,7 @@ export default function App() {
       setGlobalFileDrag(false);
       if (!event.dataTransfer?.files?.length) return;
       event.preventDefault();
-      loadFiles(Array.from(event.dataTransfer.files));
+      loadPastedFiles(Array.from(event.dataTransfer.files));
     };
 
     window.addEventListener('dragenter', onDragEnter);
@@ -158,41 +201,21 @@ export default function App() {
       window.removeEventListener('dragleave', onDragLeave);
       window.removeEventListener('drop', onDrop);
     };
-  }, [loadFiles]);
+  }, [loadPastedFiles]);
 
-  const cycleBackdrop = () => {
-    setBackdrop((prev) => {
-      if (prev === 'ambient') return 'checker';
-      if (prev === 'checker') return 'dark';
-      if (prev === 'dark') return 'light';
-      return 'ambient';
-    });
+  const toggleBackdrop = () => {
+    setBackdrop((prev) => (prev === 'plain' ? 'grid' : 'plain'));
   };
-
-  const backdropLabel =
-    backdrop === 'ambient'
-      ? 'Ambient'
-      : backdrop === 'checker'
-        ? 'Grid'
-        : backdrop === 'dark'
-          ? 'Dark'
-          : 'Light';
 
   return (
     <div className="canvas-root">
-      {/* Ambient drifting backdrop */}
-      <div className="ambient-canvas" aria-hidden="true">
-        <div className="ambient-orb ambient-orb-1" />
-        <div className="ambient-orb ambient-orb-2" />
-        <div className="ambient-orb ambient-orb-3" />
-      </div>
-
       {/* Full-bleed edge-to-edge stage */}
       <Stage
         layout={layout}
         overlayMode={overlayMode}
         fitMode={fitMode}
         matchScale={matchScale}
+        hideChrome={isFullscreen}
         backdrop={backdrop}
         slots={slots}
         loadingSlots={loadingSlots}
@@ -211,74 +234,114 @@ export default function App() {
       />
 
       {/* Minimal floating top HUD */}
-      <header className="hud-top">
-        <div className="brand-capsule lg-panel">
-          <span className="brand-dot">
-            <Layers size={13} />
-          </span>
-          <span className="brand-name">Comparator</span>
-        </div>
-
-        <div className="top-right-group">
-          {alignment.hasDifferentSizes && alignment.matchLabel && (
-            <button
-              type="button"
-              className="match-pill lg-panel"
-              onClick={() => setMatchScale((prev) => !prev)}
-              title="Toggle automatic scale matching when images have different pixel dimensions"
-            >
-              {matchScale ? (
-                <Link2 size={13} style={{ color: 'var(--accent-a-ink)' }} />
-              ) : (
-                <Unlink2 size={13} />
-              )}
-              <strong>{alignment.matchLabel}</strong>
-            </button>
-          )}
-
-          <div className="top-capsule lg-panel">
-            <button
-              type="button"
-              className="lg-btn"
-              onClick={cycleBackdrop}
-              title={`Canvas backdrop: ${backdropLabel} (click to cycle)`}
-            >
-              <Grid3X3 size={13} />
-              <span className="btn-label">{backdropLabel}</span>
-            </button>
-            <span className="lg-sep" />
-            <button
-              type="button"
-              className="lg-btn lg-btn-icon"
-              onClick={handleToggleTheme}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme (T)`}
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
+      {!isFullscreen && (
+        <header className="hud-top">
+          <div className="brand-capsule lg-panel">
+            <img src="/assets/logo.svg" alt="Imgom logo" className="brand-logo-img" />
+            <span className="brand-name">
+              Imgom<sup className="brand-tm">™</sup>
+            </span>
           </div>
-        </div>
-      </header>
+
+          <div className="top-right-group">
+            {alignment.hasDifferentSizes && alignment.matchLabel && (
+              <button
+                type="button"
+                className="match-pill lg-panel"
+                onClick={() => setMatchScale((prev) => !prev)}
+                title="Toggle automatic scale matching when images have different pixel dimensions"
+              >
+                {matchScale ? (
+                  <Link2 size={13} style={{ color: 'var(--accent-a-ink)' }} />
+                ) : (
+                  <Unlink2 size={13} />
+                )}
+                <strong>{alignment.matchLabel}</strong>
+              </button>
+            )}
+
+            <div className="top-capsule lg-panel">
+              <button
+                type="button"
+                className="lg-btn"
+                onClick={toggleBackdrop}
+                aria-pressed={backdrop === 'grid'}
+                title="Toggle canvas backdrop between Plain (theme color) and Grid (checkerboard)"
+              >
+                <Grid3X3 size={13} />
+                <span className="btn-label">{backdrop === 'grid' ? 'Grid' : 'Plain'}</span>
+              </button>
+              <span className="lg-sep" />
+              <button
+                type="button"
+                className="lg-btn lg-btn-icon"
+                onClick={handleToggleTheme}
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme (T)`}
+                aria-label="Toggle theme"
+              >
+                {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+              </button>
+            </div>
+          </div>
+        </header>
+      )}
 
       {/* Bottom unified floating dock */}
-      <FloatingDock
-        layout={layout}
-        overlayMode={overlayMode}
-        fitMode={fitMode}
-        opacityValue={opacityValue}
-        zoomScale={viewport.scale}
-        canSwap={Boolean(slots.a || slots.b)}
-        onSelectLayout={setLayout}
-        onSelectOverlayMode={setOverlayMode}
-        onSelectFitMode={setFitMode}
-        onOpacityChange={setOpacityValue}
-        onZoomIn={() => zoomBy(1.25)}
-        onZoomOut={() => zoomBy(0.8)}
-        onSwap={swapSlots}
-        onReset={handleReset}
-      />
+      {!isFullscreen && (
+        <FloatingDock
+          layout={layout}
+          overlayMode={overlayMode}
+          fitMode={fitMode}
+          opacityValue={opacityValue}
+          zoomScale={viewport.scale}
+          canSwap={Boolean(slots.a || slots.b)}
+          onSelectLayout={setLayout}
+          onSelectOverlayMode={setOverlayMode}
+          onSelectFitMode={setFitMode}
+          onOpacityChange={setOpacityValue}
+          onZoomIn={() => zoomBy(1.25)}
+          onZoomOut={() => zoomBy(0.8)}
+          onSwap={swapSlots}
+          onReset={handleReset}
+          onToggleFullscreen={handleToggleFullscreen}
+        />
+      )}
 
-      <ToastStack toasts={toasts} onDismiss={dismissToast} />
+      {/* Bottom-right translucent glass credit */}
+      {!isFullscreen && (
+        <footer className="footer-credit lg-panel">
+          <span>© 2026 Vespurn Studios | Built by</span>
+          <a
+            href="https://github.com/NN-Coder/image-comparator"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="NN-Coder on GitHub"
+          >
+            NN-Coder
+            <Github size={12} />
+          </a>
+        </footer>
+      )}
+
+      {/* Temporary fullscreen exit notification */}
+      <AnimatePresence>
+        {showFsHint && (
+          <motion.div
+            key="fs-hint"
+            className="fullscreen-hint lg-dock"
+            initial={{ opacity: 0, y: -18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -14, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            role="status"
+            aria-live="polite"
+          >
+            Press <kbd>F</kbd> or <kbd>Esc</kbd> to exit fullscreen
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {!isFullscreen && <ToastStack toasts={toasts} onDismiss={dismissToast} />}
 
       {globalFileDrag && (
         <div className="global-drop-overlay">

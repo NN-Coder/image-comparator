@@ -4,6 +4,7 @@ import {
   Columns2,
   Contrast,
   Layers,
+  Maximize,
   Minus,
   Plus,
   RotateCcw,
@@ -29,6 +30,7 @@ interface FloatingDockProps {
   onZoomOut: () => void;
   onSwap: () => void;
   onReset: () => void;
+  onToggleFullscreen: () => void;
 }
 
 const LAYOUT_OPTIONS: Array<{ id: LayoutMode; label: string; icon: typeof Columns2; keyHint: string }> = [
@@ -65,6 +67,7 @@ export function FloatingDock({
   onZoomOut,
   onSwap,
   onReset,
+  onToggleFullscreen,
 }: FloatingDockProps) {
   return (
     <div className="hud-bottom">
@@ -220,6 +223,15 @@ export function FloatingDock({
             aria-label="Reset view"
           >
             <RotateCcw size={14} />
+          </button>
+          <button
+            type="button"
+            className="lg-btn lg-btn-icon"
+            onClick={onToggleFullscreen}
+            title="Fullscreen preview (F)"
+            aria-label="Enter fullscreen"
+          >
+            <Maximize size={14} />
           </button>
         </div>
       </nav>

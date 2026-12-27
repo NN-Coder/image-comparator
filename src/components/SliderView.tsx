@@ -10,6 +10,7 @@ interface SliderViewProps {
   loadingSlots: { a: boolean; b: boolean };
   fitMode: FitMode;
   matchScale: boolean;
+  hideChrome: boolean;
   splitPercent: number;
   opacityValue: number;
   transformStyle: string;
@@ -30,6 +31,7 @@ export function SliderView({
   loadingSlots,
   fitMode,
   matchScale,
+  hideChrome,
   splitPercent,
   opacityValue,
   transformStyle,
@@ -46,11 +48,11 @@ export function SliderView({
   const stageRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [liveDetent, setLiveDetent] = useState<number | null>(null);
   const [stageBounds, setStageBounds] = useState<{ width: number; height: number } | null>(null);
 
   const isCurtain = overlayMode === 'curtain-horizontal' || overlayMode === 'curtain-vertical';
   const isHoriz = overlayMode === 'curtain-horizontal';
+  const isVert = overlayMode === 'curtain-vertical';
 
   useEffect(() => {
     const el = stageRef.current;
@@ -95,7 +97,6 @@ export function SliderView({
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
       el.style.setProperty('--split-pos', `${snapped}%`);
-      setLiveDetent(snapped);
     });
 
     onSplitChange(snapped);
@@ -117,7 +118,6 @@ export function SliderView({
   const handleTrackUp = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
     setDragging(false);
-    setLiveDetent(null);
     try {
       event.currentTarget.releasePointerCapture(event.pointerId);
     } catch {
@@ -125,7 +125,6 @@ export function SliderView({
     }
   };
 
-  // Fallback when fewer than two images are loaded
   if (!slots.a || !slots.b) {
     return (
       <div className="empty-stage-grid">
@@ -137,7 +136,8 @@ export function SliderView({
           fitMode={fitMode}
           matchScale={matchScale}
           transformStyle={transformStyle}
-          cornerAlign="left"
+          cornerPosition="top-left"
+          hideChrome={hideChrome}
           onSelectFiles={onSelectFiles}
           onClear={onClear}
           onFocusSlot={onFocusSlot}
@@ -151,7 +151,8 @@ export function SliderView({
           fitMode={fitMode}
           matchScale={matchScale}
           transformStyle={transformStyle}
-          cornerAlign="right"
+          cornerPosition="top-right"
+          hideChrome={hideChrome}
           onSelectFiles={onSelectFiles}
           onClear={onClear}
           onFocusSlot={onFocusSlot}
@@ -171,7 +172,7 @@ export function SliderView({
       onPointerUp={onPointerUpPan}
       onPointerCancel={onPointerUpPan}
     >
-      {/* Base layer: Image B */}
+      {/* Base layer: Image B (label at bottom-left for Wipe V, top-right otherwise) */}
       <div className="overlay-layer">
         <ImagePane
           slot="b"
@@ -182,7 +183,8 @@ export function SliderView({
           matchScale={matchScale}
           transformStyle={transformStyle}
           stageBounds={stageBounds}
-          cornerAlign="right"
+          cornerPosition={isVert ? 'bottom-left' : 'top-right'}
+          hideChrome={hideChrome}
           isOverlayChild
           onSelectFiles={onSelectFiles}
           onClear={onClear}
@@ -202,7 +204,8 @@ export function SliderView({
           matchScale={matchScale}
           transformStyle={transformStyle}
           stageBounds={stageBounds}
-          cornerAlign="left"
+          cornerPosition="top-left"
+          hideChrome={hideChrome}
           isOverlayChild
           onSelectFiles={onSelectFiles}
           onClear={onClear}
@@ -213,35 +216,28 @@ export function SliderView({
 
       {/* Curtain slider track */}
       {isCurtain && (
-        <>
-          <div
-            className={`curtain-track ${isHoriz ? 'horizontal' : 'vertical'} ${dragging ? 'is-dragging' : ''}`}
-            role="slider"
-            aria-label="Comparison curtain slider"
-            aria-orientation={isHoriz ? 'horizontal' : 'vertical'}
-            aria-valuemin={2}
-            aria-valuemax={98}
-            aria-valuenow={Math.round(splitPercent)}
-            tabIndex={0}
-            onPointerDown={handleTrackDown}
-            onPointerMove={handleTrackMove}
-            onPointerUp={handleTrackUp}
-            onPointerCancel={handleTrackUp}
-            onDoubleClick={() => onSplitChange(50)}
-          >
-            <div className="curtain-hairline" />
+        <div
+          className={`curtain-track ${isHoriz ? 'horizontal' : 'vertical'} ${dragging ? 'is-dragging' : ''}`}
+          role="slider"
+          aria-label="Comparison curtain slider"
+          aria-orientation={isHoriz ? 'horizontal' : 'vertical'}
+          aria-valuemin={2}
+          aria-valuemax={98}
+          aria-valuenow={Math.round(splitPercent)}
+          tabIndex={0}
+          onPointerDown={handleTrackDown}
+          onPointerMove={handleTrackMove}
+          onPointerUp={handleTrackUp}
+          onPointerCancel={handleTrackUp}
+          onDoubleClick={() => onSplitChange(50)}
+        >
+          <div className="curtain-hairline" />
+          {!hideChrome && (
             <div className="curtain-knob lg-dock">
               {isHoriz ? <MoveHorizontal size={16} /> : <MoveVertical size={16} />}
             </div>
-          </div>
-
-          {dragging && liveDetent !== null && (
-            <div className="detent-chip lg-dock">
-              {Math.round(liveDetent)}%
-              {(liveDetent === 25 || liveDetent === 50 || liveDetent === 75) && ' · SNAP'}
-            </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

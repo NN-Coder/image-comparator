@@ -8,13 +8,14 @@ export type FitMode = 'contain' | 'cover' | 'actual';
 
 export type ThemeMode = 'dark' | 'light';
 
-export type BackdropMode = 'ambient' | 'dark' | 'light' | 'checker';
+export type BackdropMode = 'plain' | 'grid';
 
 export type SnapZone = 'left' | 'right' | 'top' | 'bottom' | 'center' | null;
 
 export interface ImageAsset {
   id: string;
   slot: SlotId;
+  originSlot: SlotId;
   url: string;
   name: string;
   mimeType: string;

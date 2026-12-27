@@ -4,6 +4,8 @@ import type { FitMode, ImageAsset, SlotId } from '../types/comparator';
 import { FILE_ACCEPT_ATTR, formatDimensions } from '../utils/format';
 import { getImageRenderStyle } from '../utils/alignment';
 
+export type CornerPosition = 'top-left' | 'top-right' | 'bottom-left';
+
 interface ImagePaneProps {
   slot: SlotId;
   asset: ImageAsset | null;
@@ -13,7 +15,8 @@ interface ImagePaneProps {
   matchScale: boolean;
   transformStyle: string;
   stageBounds?: { width: number; height: number } | null;
-  cornerAlign?: 'left' | 'right';
+  cornerPosition?: CornerPosition;
+  hideChrome?: boolean;
   isOverlayChild?: boolean;
   onSelectFiles: (files: File[], slot: SlotId) => void;
   onClear: (slot: SlotId) => void;
@@ -34,7 +37,8 @@ export function ImagePane({
   matchScale,
   transformStyle,
   stageBounds,
-  cornerAlign = 'left',
+  cornerPosition = 'top-left',
+  hideChrome = false,
   isOverlayChild = false,
   onSelectFiles,
   onClear,
@@ -81,7 +85,9 @@ export function ImagePane({
     onSelectFiles(Array.from(event.dataTransfer.files), slot);
   };
 
-  const label = slot === 'a' ? 'A' : 'B';
+  const displaySlot = asset?.originSlot ?? slot;
+  const label = displaySlot === 'a' ? 'A' : 'B';
+  const slotLabel = slot === 'a' ? 'A' : 'B';
   const imgStyle = asset
     ? getImageRenderStyle(asset, otherAsset, fitMode, matchScale, stageBounds)
     : undefined;
@@ -104,7 +110,7 @@ export function ImagePane({
         type="file"
         accept={FILE_ACCEPT_ATTR}
         className="sr-only"
-        aria-label={`Upload Image ${label}`}
+        aria-label={`Upload Image ${slotLabel}`}
         onChange={handleFileChange}
       />
 
@@ -113,7 +119,7 @@ export function ImagePane({
           <div className="empty-badge-ring">
             <Loader2 size={22} className="spin" />
           </div>
-          <p className="empty-title">Decoding Image {label}…</p>
+          <p className="empty-title">Decoding Image {slotLabel}…</p>
           <p className="empty-sub">Processing locally in your browser.</p>
         </div>
       ) : asset ? (
@@ -127,59 +133,61 @@ export function ImagePane({
             />
           </div>
 
-          <div
-            className={`slot-corner ${cornerAlign}`}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <div className="slot-tag lg-panel">
-              <span className={`slot-letter ${slot}`}>{label}</span>
-              <div className="slot-text">
-                <span className="slot-name" title={asset.name}>
-                  {asset.name}
-                </span>
-                <span className="slot-dims">
-                  {formatDimensions(asset.width, asset.height)}
-                </span>
-              </div>
-              {asset.convertedFromHeic && (
-                <span className="heic-tag" title="Converted locally from HEIC/HEIF">
-                  HEIC
-                </span>
-              )}
-              <div className="slot-hover-actions">
-                {onStartSnapDrag && (
-                  <span
-                    className="slot-grip"
-                    title="Drag to edge to snap layout"
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      onStartSnapDrag(slot, e);
-                    }}
-                  >
-                    <GripVertical size={13} />
+          {!hideChrome && (
+            <div
+              className={`slot-corner ${cornerPosition}`}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <div className="slot-tag lg-panel">
+                <span className={`slot-letter ${displaySlot}`}>{label}</span>
+                <div className="slot-text">
+                  <span className="slot-name" title={asset.name}>
+                    {asset.name}
+                  </span>
+                  <span className="slot-dims">
+                    {formatDimensions(asset.width, asset.height)}
+                  </span>
+                </div>
+                {asset.convertedFromHeic && (
+                  <span className="heic-tag" title="Converted locally from HEIC/HEIF">
+                    HEIC
                   </span>
                 )}
-                <button
-                  type="button"
-                  className="slot-mini"
-                  onClick={openPicker}
-                  title={`Replace Image ${label}`}
-                  aria-label={`Replace Image ${label}`}
-                >
-                  <RefreshCw size={12} />
-                </button>
-                <button
-                  type="button"
-                  className="slot-mini"
-                  onClick={() => onClear(slot)}
-                  title={`Remove Image ${label}`}
-                  aria-label={`Remove Image ${label}`}
-                >
-                  <X size={13} />
-                </button>
+                <div className="slot-hover-actions">
+                  {onStartSnapDrag && (
+                    <span
+                      className="slot-grip"
+                      title="Drag to edge to snap layout"
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        onStartSnapDrag(slot, e);
+                      }}
+                    >
+                      <GripVertical size={13} />
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="slot-mini"
+                    onClick={openPicker}
+                    title={`Replace Image ${label}`}
+                    aria-label={`Replace Image ${label}`}
+                  >
+                    <RefreshCw size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    className="slot-mini"
+                    onClick={() => onClear(slot)}
+                    title={`Remove Image ${label}`}
+                    aria-label={`Remove Image ${label}`}
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </>
       ) : (
         <button
@@ -190,7 +198,7 @@ export function ImagePane({
           <div className="empty-badge-ring">
             <ImagePlus size={22} />
           </div>
-          <p className="empty-title">Image {label}</p>
+          <p className="empty-title">Image {slotLabel}</p>
           <p className="empty-sub">Drop a file, click to browse, or paste from clipboard.</p>
           <span className="empty-formats">PNG · JPG · WEBP · AVIF · HEIC</span>
         </button>

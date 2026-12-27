@@ -75,6 +75,7 @@ export function useImageSlots(addToast: AddToastFn) {
       }
 
       const file = files[0];
+      // Explicit slot upload/drop always replaces that slot
       if (preferredSlot) {
         await loadIntoSlot(preferredSlot, file);
         return;
@@ -86,8 +87,36 @@ export function useImageSlots(addToast: AddToastFn) {
     [loadIntoSlot]
   );
 
+  // Paste always fills an empty slot first so pasting right after uploading A populates B
+  const loadPastedFiles = useCallback(
+    async (files: File[], preferredSlot?: SlotId) => {
+      if (!files.length) return;
+      if (files.length >= 2) {
+        await Promise.all([loadIntoSlot('a', files[0]), loadIntoSlot('b', files[1])]);
+        return;
+      }
+
+      const file = files[0];
+      const hasA = Boolean(urlsRef.current.a);
+      const hasB = Boolean(urlsRef.current.b);
+
+      let target: SlotId;
+      if (!hasA) {
+        target = 'a';
+      } else if (!hasB) {
+        target = 'b';
+      } else {
+        target = preferredSlot ?? 'b';
+      }
+
+      await loadIntoSlot(target, file);
+    },
+    [loadIntoSlot]
+  );
+
   const swapSlots = useCallback(() => {
     setSlots((prev) => {
+      // Preserve originSlot so Image A keeps its A label and Image B keeps its B label
       const nextA = prev.b ? { ...prev.b, slot: 'a' as const } : null;
       const nextB = prev.a ? { ...prev.a, slot: 'b' as const } : null;
       urlsRef.current.a = nextA?.url ?? null;
@@ -110,6 +139,7 @@ export function useImageSlots(addToast: AddToastFn) {
     loadingSlots,
     loadIntoSlot,
     loadFiles,
+    loadPastedFiles,
     swapSlots,
     clearSlot,
   };

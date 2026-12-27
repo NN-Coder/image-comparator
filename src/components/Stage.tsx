@@ -18,6 +18,7 @@ interface StageProps {
   overlayMode: OverlayMode;
   fitMode: FitMode;
   matchScale: boolean;
+  hideChrome: boolean;
   backdrop: BackdropMode;
   slots: { a: ImageAsset | null; b: ImageAsset | null };
   loadingSlots: { a: boolean; b: boolean };
@@ -48,6 +49,7 @@ export function Stage({
   overlayMode,
   fitMode,
   matchScale,
+  hideChrome,
   backdrop,
   slots,
   loadingSlots,
@@ -102,13 +104,7 @@ export function Stage({
   }, [snapDrag, onApplySnapLayout]);
 
   const backdropClass =
-    backdrop === 'checker'
-      ? 'stage-backdrop-checker'
-      : backdrop === 'dark'
-        ? 'stage-backdrop-dark'
-        : backdrop === 'light'
-          ? 'stage-backdrop-light'
-          : '';
+    backdrop === 'grid' ? 'stage-backdrop-checker' : 'stage-backdrop-plain';
 
   const bothEmpty = !slots.a && !slots.b && !loadingSlots.a && !loadingSlots.b;
 
@@ -148,6 +144,7 @@ export function Stage({
           loadingSlots={loadingSlots}
           fitMode={fitMode}
           matchScale={matchScale}
+          hideChrome={hideChrome}
           splitPercent={splitPercent}
           opacityValue={opacityValue}
           transformStyle={transformStyle}
@@ -168,6 +165,7 @@ export function Stage({
           loadingSlots={loadingSlots}
           fitMode={fitMode}
           matchScale={matchScale}
+          hideChrome={hideChrome}
           splitPercent={splitPercent}
           transformStyle={transformStyle}
           onSplitChange={onSplitChange}

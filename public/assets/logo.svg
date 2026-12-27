@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171923" />
+      <stop offset="100%" stop-color="#0a0c10" />
+    </linearGradient>
+    <linearGradient id="leftSide" x1="20" y1="26" x2="64" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="rightSide" x1="64" y1="26" x2="108" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#6d28d9" />
+    </linearGradient>
+    <clipPath id="clipLeft">
+      <rect x="20" y="24" width="44" height="80" rx="0" />
+    </clipPath>
+    <clipPath id="clipRight">
+      <rect x="64" y="24" width="44" height="80" rx="0" />
+    </clipPath>
+    <clipPath id="frameClip">
+      <rect x="24" y="28" width="80" height="72" rx="14" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer squircle -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+
+  <!-- Inner image frame with left/right wipe split -->
+  <g clip-path="url(#frameClip)">
+    <!-- Left half (Image A) -->
+    <g clip-path="url(#clipLeft)">
+      <rect x="24" y="28" width="80" height="72" fill="url(#leftSide)" fill-opacity="0.22" />
+      <circle cx="44" cy="48" r="7" fill="#6ee7b7" />
+      <path d="M18 98 L46 66 L68 88 L82 74 L112 98 Z" fill="url(#leftSide)" />
+    </g>
+
+    <!-- Right half (Image B) -->
+    <g clip-path="url(#clipRight)">
+      <rect x="24" y="28" width="80" height="72" fill="url(#rightSide)" fill-opacity="0.22" />
+      <path d="M18 98 L46 66 L68 88 L82 74 L112 98 Z" fill="url(#rightSide)" />
+    </g>
+
+    <!-- Subtle inner border -->
+    <rect x="24" y="28" width="80" height="72" rx="14" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+  </g>
+
+  <!-- Center vertical wipe line -->
+  <line x1="64" y1="18" x2="64" y2="110" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Minimal circular handle dot -->
+  <circle cx="64" cy="64" r="9" fill="#0f1118" stroke="#ffffff" stroke-width="2.5" />
+  <circle cx="64" cy="64" r="2.5" fill="#ffffff" />
+</svg>
