@@ -27,6 +27,7 @@ interface StageProps {
   transformStyle: string;
   onSplitChange: (next: number) => void;
   onSelectFiles: (files: File[], slot: SlotId) => void;
+  onTryDemo?: () => void;
   onClear: (slot: SlotId) => void;
   onFocusSlot: (slot: SlotId) => void;
   onApplySnapLayout: (draggedSlot: SlotId, zone: Exclude<SnapZone, null>) => void;
@@ -58,6 +59,7 @@ export function Stage({
   transformStyle,
   onSplitChange,
   onSelectFiles,
+  onTryDemo,
   onClear,
   onFocusSlot,
   onApplySnapLayout,
@@ -121,6 +123,7 @@ export function Stage({
             matchScale={matchScale}
             transformStyle={transformStyle}
             onSelectFiles={onSelectFiles}
+            onTryDemo={onTryDemo}
             onClear={onClear}
             onFocusSlot={onFocusSlot}
           />
@@ -133,6 +136,7 @@ export function Stage({
             matchScale={matchScale}
             transformStyle={transformStyle}
             onSelectFiles={onSelectFiles}
+            onTryDemo={onTryDemo}
             onClear={onClear}
             onFocusSlot={onFocusSlot}
           />
@@ -150,6 +154,7 @@ export function Stage({
           transformStyle={transformStyle}
           onSplitChange={onSplitChange}
           onSelectFiles={onSelectFiles}
+          onTryDemo={onTryDemo}
           onClear={onClear}
           onFocusSlot={onFocusSlot}
           onStartSnapDrag={handleStartSnapDrag}
@@ -170,6 +175,7 @@ export function Stage({
           transformStyle={transformStyle}
           onSplitChange={onSplitChange}
           onSelectFiles={onSelectFiles}
+          onTryDemo={onTryDemo}
           onClear={onClear}
           onFocusSlot={onFocusSlot}
           onStartSnapDrag={handleStartSnapDrag}

@@ -19,6 +19,7 @@ interface ImagePaneProps {
   hideChrome?: boolean;
   isOverlayChild?: boolean;
   onSelectFiles: (files: File[], slot: SlotId) => void;
+  onTryDemo?: () => void;
   onClear: (slot: SlotId) => void;
   onFocusSlot: (slot: SlotId) => void;
   onStartSnapDrag?: (slot: SlotId, event: React.PointerEvent) => void;
@@ -41,6 +42,7 @@ export function ImagePane({
   hideChrome = false,
   isOverlayChild = false,
   onSelectFiles,
+  onTryDemo,
   onClear,
   onFocusSlot,
   onStartSnapDrag,
@@ -133,7 +135,7 @@ export function ImagePane({
             />
           </div>
 
-          {!hideChrome && (
+          {!hideChrome && !isOverlayChild && (
             <div
               className={`slot-corner ${cornerPosition}`}
               onPointerDown={(e) => e.stopPropagation()}
@@ -190,10 +192,17 @@ export function ImagePane({
           )}
         </>
       ) : (
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           className={`empty-card lg-panel slot-${slot}`}
           onClick={openPicker}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openPicker();
+            }
+          }}
         >
           <div className="empty-badge-ring">
             <ImagePlus size={22} />
@@ -201,7 +210,19 @@ export function ImagePane({
           <p className="empty-title">Image {slotLabel}</p>
           <p className="empty-sub">Drop a file, click to browse, or paste from clipboard.</p>
           <span className="empty-formats">PNG · JPG · WEBP · AVIF · HEIC</span>
-        </button>
+          {onTryDemo && (
+            <button
+              type="button"
+              className="demo-link-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onTryDemo();
+              }}
+            >
+              Or try a demo image pair
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

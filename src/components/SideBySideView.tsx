@@ -15,6 +15,7 @@ interface SideBySideViewProps {
   transformStyle: string;
   onSplitChange: (next: number) => void;
   onSelectFiles: (files: File[], slot: SlotId) => void;
+  onTryDemo?: () => void;
   onClear: (slot: SlotId) => void;
   onFocusSlot: (slot: SlotId) => void;
   onStartSnapDrag: (slot: SlotId, event: React.PointerEvent) => void;
@@ -35,6 +36,7 @@ export function SideBySideView({
   transformStyle,
   onSplitChange,
   onSelectFiles,
+  onTryDemo,
   onClear,
   onFocusSlot,
   onStartSnapDrag,
@@ -100,6 +102,7 @@ export function SideBySideView({
           cornerPosition="top-left"
           hideChrome={hideChrome}
           onSelectFiles={onSelectFiles}
+          onTryDemo={onTryDemo}
           onClear={onClear}
           onFocusSlot={onFocusSlot}
           onStartSnapDrag={onStartSnapDrag}
@@ -143,6 +146,7 @@ export function SideBySideView({
           cornerPosition={isHoriz ? 'top-right' : 'top-left'}
           hideChrome={hideChrome}
           onSelectFiles={onSelectFiles}
+          onTryDemo={onTryDemo}
           onClear={onClear}
           onFocusSlot={onFocusSlot}
           onStartSnapDrag={onStartSnapDrag}

@@ -62,7 +62,7 @@ export default function App() {
     }, ttl);
   }, []);
 
-  const { slots, loadingSlots, loadFiles, loadPastedFiles, swapSlots, clearSlot } =
+  const { slots, loadingSlots, loadFiles, loadPastedFiles, loadDemoImages, swapSlots, clearSlot } =
     useImageSlots(addToast);
   const { viewport, transformStyle, zoomBy, resetViewport, handleWheel, startPan, movePan, endPan } =
     useViewportSync();
@@ -224,6 +224,7 @@ export default function App() {
         transformStyle={transformStyle}
         onSplitChange={layout === 'overlay' ? setCurtainPercent : setDividerPercent}
         onSelectFiles={loadFiles}
+        onTryDemo={loadDemoImages}
         onClear={clearSlot}
         onFocusSlot={setActiveSlot}
         onApplySnapLayout={handleApplySnapLayout}
@@ -265,7 +266,6 @@ export default function App() {
                 type="button"
                 className="lg-btn"
                 onClick={toggleBackdrop}
-                aria-pressed={backdrop === 'grid'}
                 title="Toggle canvas backdrop between Plain (theme color) and Grid (checkerboard)"
               >
                 <Grid3X3 size={13} />
@@ -307,37 +307,42 @@ export default function App() {
         />
       )}
 
-      {/* Bottom-right translucent glass credit */}
+      {/* Bottom-right translucent copyright text */}
       {!isFullscreen && (
-        <footer className="footer-credit lg-panel">
-          <span>© 2026 Vespurn Studios | Built by</span>
-          <a
-            href="https://github.com/NN-Coder/image-comparator"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="NN-Coder on GitHub"
-          >
-            NN-Coder
-            <Github size={12} />
-          </a>
+        <footer className="footer-credit">
+          <div className="footer-credit-line">
+            <span>Built by </span>
+            <a
+              href="https://github.com/NN-Coder/image-comparator"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="NN-Coder on GitHub"
+            >
+              NN-Coder
+              <Github size={12} />
+            </a>
+          </div>
+          <span className="footer-credit-line">© 2026 Vespurn Studios</span>
         </footer>
       )}
 
       {/* Temporary fullscreen exit notification */}
       <AnimatePresence>
         {showFsHint && (
-          <motion.div
-            key="fs-hint"
-            className="fullscreen-hint lg-dock"
-            initial={{ opacity: 0, y: -18, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -14, scale: 0.94 }}
-            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-            role="status"
-            aria-live="polite"
-          >
-            Press <kbd>F</kbd> or <kbd>Esc</kbd> to exit fullscreen
-          </motion.div>
+          <div className="fullscreen-hint-wrap">
+            <motion.div
+              key="fs-hint"
+              className="fullscreen-hint lg-dock"
+              initial={{ opacity: 0, y: -18, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -14, scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+              role="status"
+              aria-live="polite"
+            >
+              Press <kbd>F</kbd> or <kbd>Esc</kbd> to exit fullscreen
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 

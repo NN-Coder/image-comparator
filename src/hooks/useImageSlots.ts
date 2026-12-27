@@ -134,12 +134,35 @@ export function useImageSlots(addToast: AddToastFn) {
     });
   }, []);
 
+  const loadDemoImages = useCallback(async () => {
+    try {
+      const [resA, resB] = await Promise.all([
+        fetch('/assets/demo-original.jpg'),
+        fetch('/assets/demo-graded.jpg'),
+      ]);
+      if (!resA.ok || !resB.ok) {
+        throw new Error('Could not load demo images.');
+      }
+      const [blobA, blobB] = await Promise.all([resA.blob(), resB.blob()]);
+      const fileA = new File([blobA], 'demo-original.jpg', { type: 'image/jpeg' });
+      const fileB = new File([blobB], 'demo-graded.jpg', { type: 'image/jpeg' });
+      await Promise.all([loadIntoSlot('a', fileA), loadIntoSlot('b', fileB)]);
+    } catch (err) {
+      addToast(
+        'error',
+        'Demo load failed',
+        err instanceof Error ? err.message : 'Unable to fetch demo images.'
+      );
+    }
+  }, [addToast, loadIntoSlot]);
+
   return {
     slots,
     loadingSlots,
     loadIntoSlot,
     loadFiles,
     loadPastedFiles,
+    loadDemoImages,
     swapSlots,
     clearSlot,
   };

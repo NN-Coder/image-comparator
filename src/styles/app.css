@@ -1,5 +1,3 @@
-@layer base, tokens, glass, app;
-
 @layer base {
   *,
   *::before,
@@ -98,11 +96,10 @@
   }
 
   .brand-logo-img {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+    width: 22px;
+    height: 22px;
     display: block;
-    object-fit: cover;
+    object-fit: contain;
   }
 
   .brand-name {
@@ -113,11 +110,12 @@
   }
 
   .brand-tm {
-    font-size: 8.5px;
+    font-size: 10.5px;
     font-weight: 600;
     vertical-align: super;
-    margin-left: 1px;
-    opacity: 0.7;
+    line-height: 0;
+    margin-left: 1.5px;
+    opacity: 0.75;
     letter-spacing: 0;
   }
 
@@ -298,6 +296,7 @@
     justify-content: center;
     gap: 20px;
     padding: 84px 28px 116px;
+    isolation: isolate;
   }
 
   .empty-card {
@@ -314,6 +313,17 @@
     text-align: center;
     cursor: pointer;
     color: var(--text-primary);
+    /* Avoid Chromium partial-damage backdrop-filter seam artifacts over solid stage */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background:
+      linear-gradient(
+        180deg,
+        var(--glass-sheen-top) 0%,
+        var(--glass-sheen-mid) 44%,
+        var(--glass-sheen-bot) 100%
+      ),
+      var(--glass-fill);
     transition:
       transform var(--dur-med) var(--ease-spring),
       border-color var(--dur-fast) var(--ease-smooth),
@@ -321,7 +331,7 @@
   }
 
   .empty-card:hover {
-    transform: translateY(-4px) scale(1.01);
+    transform: translate3d(0, -3px, 0);
   }
 
   .empty-card.slot-a:hover {
@@ -359,11 +369,34 @@
   }
 
   .empty-formats {
-    margin-top: 4px;
+    margin-top: 2px;
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.06em;
     color: var(--text-muted);
+  }
+
+  .demo-link-btn {
+    margin-top: 6px;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 0.75px solid var(--glass-rim);
+    background: var(--glass-fill-hover);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-smooth),
+      background-color var(--dur-fast) var(--ease-smooth),
+      border-color var(--dur-fast) var(--ease-smooth);
+  }
+
+  .demo-link-btn:hover {
+    color: var(--text-primary);
+    background: var(--glass-fill-active);
+    border-color: var(--glass-rim-top);
   }
 
   /* Quiet corner slot labels — actions fade in on hover */
@@ -443,6 +476,18 @@
     color: var(--text-muted);
     white-space: nowrap;
     flex-shrink: 0;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      max-width var(--dur-med) var(--ease-spring),
+      opacity var(--dur-fast) var(--ease-smooth);
+  }
+
+  .slot-tag:hover .slot-dims,
+  .slot-tag:focus-within .slot-dims {
+    max-width: 140px;
+    opacity: 1;
   }
 
   .slot-hover-actions {
@@ -655,10 +700,66 @@
   }
 
   .dock-opacity-slider {
-    width: 132px;
-    accent-color: var(--accent-a);
+    -webkit-appearance: none;
+    appearance: none;
+    width: 126px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, rgba(167, 139, 250, 0.55) 0%, rgba(52, 211, 153, 0.55) 100%);
+    outline: none;
     cursor: pointer;
-    margin: 0 4px;
+    margin: 0 5px;
+    transition: background-color var(--dur-fast) var(--ease-smooth);
+  }
+
+  .dock-opacity-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+  }
+
+  .dock-opacity-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    border: 0.75px solid rgba(15, 23, 42, 0.14);
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    cursor: grab;
+    transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-smooth);
+  }
+
+  .dock-opacity-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.14);
+    box-shadow:
+      0 3px 10px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  .dock-opacity-slider::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.06);
+  }
+
+  .dock-opacity-slider::-moz-range-track {
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, rgba(167, 139, 250, 0.55) 0%, rgba(52, 211, 153, 0.55) 100%);
+  }
+
+  .dock-opacity-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    border: 0.75px solid rgba(15, 23, 42, 0.14);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    cursor: grab;
   }
 
   .dock-opacity-pct {
@@ -705,6 +806,7 @@
   .zoom-text {
     font-family: var(--font-mono);
     font-size: 11px;
+    font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
     min-width: 40px;
     text-align: center;
@@ -819,12 +921,18 @@
     to { transform: rotate(360deg); }
   }
 
-  .fullscreen-hint {
+  .fullscreen-hint-wrap {
     position: fixed;
     top: 22px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
     z-index: 90;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .fullscreen-hint {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -855,32 +963,39 @@
 
   .footer-credit {
     position: fixed;
-    right: 16px;
-    bottom: 18px;
+    right: 18px;
+    bottom: 20px;
     z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.7);
+    mix-blend-mode: difference;
+    user-select: none;
+    transition: color var(--dur-fast) var(--ease-smooth);
+  }
+
+  .footer-credit-line {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: var(--radius-pill);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: -0.005em;
-    color: var(--text-muted);
-    user-select: none;
+    gap: 0.28em;
+  }
+
+  .footer-credit:hover {
+    color: rgba(255, 255, 255, 0.96);
   }
 
   .footer-credit a {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--text-secondary);
+    color: inherit;
     text-decoration: none;
-    transition: color var(--dur-fast) var(--ease-smooth);
-  }
-
-  .footer-credit a:hover {
-    color: var(--text-primary);
   }
 
   @media (max-width: 780px) {

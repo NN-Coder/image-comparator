@@ -114,8 +114,14 @@ export function FloatingDock({
                   max={1}
                   step={0.01}
                   value={opacityValue}
-                  onChange={(e) => onOpacityChange(parseFloat(e.target.value))}
+                  onChange={(e) => {
+                    const raw = parseFloat(e.target.value);
+                    const snapped = Math.abs(raw - 0.5) <= 0.03 ? 0.5 : raw;
+                    onOpacityChange(snapped);
+                  }}
+                  onDoubleClick={() => onOpacityChange(0.5)}
                   className="dock-opacity-slider"
+                  title="Drag to fade (snaps to 50%, double-click to center)"
                   aria-label="Fade opacity between Image B and Image A"
                 />
                 <span className="slot-letter a" style={{ width: 16, height: 16, fontSize: 9 }}>
